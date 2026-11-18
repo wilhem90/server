@@ -192,6 +192,32 @@ const controlProfil = {
       res.status(500).json({ success: false, error: error.message });
     }
   },
+
+  resetPassword: async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ success: false, error: "Missing email" });
+      }
+
+      const result = await profilModel.resetPassword(email);
+      if (!result.success) {
+        return res.status(500).json({
+          success: false,
+          error: result.error || "Failed to reset password",
+        });
+      }
+
+      res.json({
+        success: true,
+        message:
+          "Password reset email sent successfully, please check your inbox.",
+      });
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  },
 };
 
 export default controlProfil;

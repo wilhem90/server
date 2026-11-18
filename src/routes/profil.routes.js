@@ -5,6 +5,7 @@ const router = Router();
 
 router.post("/create-profil", controlProfil.createProfil);
 router.post("/login", controlProfil.loginProfil);
+router.post("/reset-password", controlProfil.resetPassword);
 router.post("/logout", middlewareAuthProfil.validateAuth, controlProfil.logoutProfil);
 
 router.get(

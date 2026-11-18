@@ -313,7 +313,7 @@ const controlTopup = {
         receiveCountryName,
         operatorName,
         receiveCurrencyIso,
-        pinTransaction,
+        pinTransaction
       } = req.body;
 
       const sendValue = Number(req.body.sendValue);
@@ -444,6 +444,8 @@ const controlTopup = {
       // ========================================================
       // DADOS DA RECARGA
       // ========================================================
+      const distribuitor = crypto.randomUUID();
+
       const dataTopup = {
         actor_id: currentActorId,
         sku_code: skuCode,
@@ -454,6 +456,7 @@ const controlTopup = {
         send_currency: sendCurrencyIso,
         received_currency: receiveCurrencyIso,
         fee: fee.toFixed(2),
+        distributorRef: distribuitor,
         validate_only: isValidateOnly,
         fee_provider: (fee_provider > 0 ? fee_provider * fee : 0).toFixed(2),
         error_code: null,
@@ -481,28 +484,27 @@ const controlTopup = {
         });
       }
 
-      // if (!validateOnly) {
-      //   if (!pinTransaction) {
-      //     return res.status(400).json({
-      //       success: false,
-      //       message: "PIN transaction is required.",
-      //       data: dataTopup,
-      //     });
-      //   }
+      if (!validateOnly) {
+        if (!pinTransaction) {
+          return res.status(400).json({
+            success: false,
+            message: "PIN transaction is required.",
+            data: dataTopup,
+          });
+        }
 
-      //   // Validate PIN transaction for non-validate-only requests
-      //   const isPinValid = bcrypt.compareSync(
-      //     pinTransaction,
-      //     currentActorPinHash,
-      //   );
-      //   if (!isPinValid) {
-      //     return res.status(400).json({
-      //       success: false,
-      //       message: "Invalid PIN transaction.",
-      //       data: dataTopup,
-      //     });
-      //   }
-      // }
+        // Validate PIN transaction for non-validate-only requests
+        const isPinValid = bcrypt.compareSync(
+          pinTransaction,
+          currentActorPinHash,
+        );
+        if (!isPinValid) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid PIN transaction.",
+          });
+        }
+      }
 
       const amountOfDing = await modelTopup.createTopup(
         dataTopup,

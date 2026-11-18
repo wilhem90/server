@@ -9,7 +9,7 @@ const modelTopup = {
       SendValue: dataTopup.send_value_net,
       SendCurrencyIso: dataTopup.send_currency?.toUpperCase(),
       AccountNumber: dataTopup.account_number,
-      DistributorRef: dataTopup.account_number,
+      DistributorRef: dataTopup.distributorRef,
       ValidateOnly: true,
     });
 
@@ -171,34 +171,25 @@ const modelTopup = {
   // Re-check "processing" top-ups (and stale "pending" ones left by an unknown
   // Ding outcome) against DingConnect and settle them.
   reconcileTopups: async ({ limit = 50 } = {}) => {
-    const { data: processing, error } = await supabase
+    const { data: allTopups, error } = await supabase
       .from("topups")
-      .select("id, status")
-      .eq("status", "processing")
+      .select("id, status, account_number, distributor_ref")
+      .in("status", ["pending", "processing"])
       .limit(limit);
 
     if (error) return { success: false, error: error.message };
 
-    const { data: pending, error: pendingError } = await supabase
-      .from("topups")
-      .select("id, status")
-      .eq("status", "pending")
-      .limit(limit);
-
-    if (pendingError) {
-      console.error("[reconcileTopups] pending query failed:", pendingError);
-    }
-
     const results = [];
 
-    for (const topup of [...(processing || []), ...(pending || [])]) {
+    for (const topup of [...(allTopups || [])]) {
       const ding = await requestDing("ListTransferRecords", "POST", {
-        DistributorRef: String(topup.transfer_id),
+        DistributorRef: String(topup.id),
         Take: 1,
       });
 
       const record = ding?.data?.Items?.[0];
       const state = record?.TransferRecord?.ProcessingState;
+      console.log(ding?.data);
 
       if (!ding?.success || !record || !state) {
         // Nothing to act on: a missing record may only mean Ding has not indexed it yet.

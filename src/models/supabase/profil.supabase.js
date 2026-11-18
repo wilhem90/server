@@ -216,6 +216,20 @@ const profilModel = {
     }
   },
 
+  resetPassword: async (email) => {
+    try {
+      const { data, error } = await supabase.auth.resetPasswordForEmail(email);
+      if (error) {
+        console.error("[resetPassword] Supabase error:", error);
+        return { success: false, error: error.message };
+      }
+      return { success: true, data: data || null };
+    } catch (error) {
+      console.error("[resetPassword] Unexpected error:", error);
+      return { success: false, error: error.message };
+    }
+  },
+
   getPermissionsByRole: async (role) => {
     try {
       const { data, error } = await supabase
