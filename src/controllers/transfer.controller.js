@@ -1,9 +1,9 @@
 import handleExchangeRate from "../apis/exchangeRate.js";
-import modelCompany from "../models/supabase/company.supabase.js";
 import supabase from "../models/supabase/conexion.js";
 import transferModel from "../models/supabase/transfer.supabase.js";
 import wallet_price_tiers from "../utils/generatePriceTiers.js";
 import validateCPF from "../utils/validateDoc.js";
+import transporter from "../mails/transporter.js";
 
 async function getCurrentWallet(req) {
   return await wallet_price_tiers.getConfigCost({
@@ -534,6 +534,29 @@ const controllerTransferMoney = {
 
       // ========================================================
       // 9. RESPOSTA
+
+      const { data: payerEmail } = await supabase.rpc("get_payer", {
+        p_wallet_id: user.wallet_id
+      });
+
+      const html = `
+      <h3>New Transfer Created</h3>
+      <p>Beneficiary: <strong>${beneficiary_name}</strong></p>
+      <p>Account Number: <strong>${account_number}</strong></p>
+      <p>Operator: <strong>${normalizedOperator}</strong></p>
+      <p>Estimated: <strong>${dataToSend.estimated}</strong></p>
+      <p>Received Currency: <strong>${dataToSend.receivedCurrency}</strong></p>
+    `;
+
+      if (payerEmail?.[0]?.email) {
+        await transporter.sendMail({
+          from: process.env.SMTP_USER,
+          to: "devsht2024@gmail.com",
+          subject: "New transfer to deliver",
+          html,
+        });
+      }
+
       // ========================================================
 
       return res.status(201).json({
