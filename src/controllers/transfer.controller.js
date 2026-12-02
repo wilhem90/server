@@ -550,7 +550,7 @@ const controllerTransferMoney = {
 
       if (payerEmail?.[0]?.email) {
         await transporter.sendMail({
-          from: process.env.SMTP_USER,
+          from: process.env.SMTP_USER_HOSTINGER,
           to: payerEmail?.[0]?.email,
           subject: "New transfer to deliver",
           html,

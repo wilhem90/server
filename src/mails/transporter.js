@@ -6,8 +6,8 @@ const transporter = nodemailer.createTransport({
   port: 465,
   secure: true, // use SSL/TLS directly since port 465 is for SMTPS
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    user: process.env.SMTP_USER_HOSTINGER,
+    pass: process.env.SMTP_PASS_HOSTINGER,
   },
 });
 
