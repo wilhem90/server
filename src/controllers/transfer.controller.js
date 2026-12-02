@@ -573,6 +573,7 @@ const controllerTransferMoney = {
       return res.status(500).json({
         success: false,
         message: "An unexpected error occurred while creating the transfer.",
+        error: error.message
       });
     }
   },
